@@ -1,4 +1,5 @@
 "use client";
+import { authClient } from "@/lib/auth-client";
 import { Check } from "@gravity-ui/icons";
 import {
   Button,
@@ -9,20 +10,28 @@ import {
   Label,
   TextField,
 } from "@heroui/react";
-const page = () => {
-  const onSubmit = (e) => {
+const SignUpPage = () => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data = {};
-    formData.forEach((value, key) => {
-      data[key] = value;
+    const name = e.target.name.value;
+    const email = e.target.email.value;
+    const password = e.target.password.value;
+    console.log({ name, email, password });
+
+    const { data, error } = await authClient.signUp.email({
+      email,
+      password,
+      name,
     });
-    console.log(data);
+
+    console.log("okay");
+    console.log("test");
+    console.log({ data, error });
   };
   return (
     <div className="flex h-screen items-center justify-center">
       <Form
-        className="flex w-96 flex-col gap-4"
+        className="flex w-96 flex-col gap-4 p-5 rounded-md shadow-xl"
         render={(props) => <form {...props} data-custom="foo" />}
         onSubmit={onSubmit}
       >
@@ -86,4 +95,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default SignUpPage;
