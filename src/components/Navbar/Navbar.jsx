@@ -1,17 +1,38 @@
 "use client";
+import { authClient } from "@/lib/auth-client";
+import { Button } from "@heroui/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation"; // Pathname check korar jonno
+import { usePathname } from "next/navigation";
 import React, { useState } from "react";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname(); // Current route track korbe
+  const pathname = usePathname();
 
-  // Navigation items array (DRY principle follow korar jonno)
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Sign Up", href: "/signup" },
+    { name: "Sign In", href: "/signin" },
   ];
+
+  const { data: session } = authClient.useSession();
+
+  console.log(session);
+
+  const user = session?.user;
+
+  const handleSignOut = () => {
+    authClient.signOut();
+  };
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    authClient.signIn.email({
+      email: e.target.email.value,
+      password: e.target.password.value,
+      callbackURL: "/signin",
+    });
+  };
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-white/10 bg-white/70 backdrop-blur-md dark:bg-black/70">
@@ -66,9 +87,20 @@ const Navbar = () => {
               </svg>
             </button>
 
-            <button className="rounded-full bg-black px-6 py-2 text-sm font-medium text-white transition-all hover:bg-gray-800 dark:bg-white dark:text-black">
-              Get Started
-            </button>
+            <div>
+              {user && (
+                <div className="flex items-center gap-2">
+                  <div className="h-8 w-8 rounded-lg bg-linear-to-tr from-blue-600 to-purple-600"></div>
+                  <span className="text-sm font-medium tracking-tight text-gray-900 dark:text-white">
+                    {user.name}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <Button onClick={handleSignOut} variant="danger">
+              Sign Out
+            </Button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -131,9 +163,7 @@ const Navbar = () => {
               </Link>
             );
           })}
-          <button className="mt-4 w-full rounded-xl bg-blue-600 py-3 text-white">
-            Get Started
-          </button>
+          <Button variant="danger">Sign Out</Button>
         </div>
       )}
     </nav>

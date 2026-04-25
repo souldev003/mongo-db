@@ -10,7 +10,9 @@ import {
   Label,
   TextField,
 } from "@heroui/react";
+import { useRouter } from "next/navigation";
 const SignUpPage = () => {
+  const router = useRouter();
   const onSubmit = async (e) => {
     e.preventDefault();
     const name = e.target.name.value;
@@ -18,14 +20,20 @@ const SignUpPage = () => {
     const password = e.target.password.value;
     console.log({ name, email, password });
 
-    const { data, error } = await authClient.signUp.email({
-      email,
-      password,
-      name,
-    });
+    const { data, error } = await authClient.signUp.email(
+      {
+        email,
+        password,
+        name,
+        // callbackURL: "/",
+      },
+      {
+        onSuccess: () => {
+          router.push("/");
+        },
+      },
+    );
 
-    console.log("okay");
-    console.log("test");
     console.log({ data, error });
   };
   return (
